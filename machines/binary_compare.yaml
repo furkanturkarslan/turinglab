@@ -1,0 +1,94 @@
+name: "binary_compare"
+description: "İki ikili sayıyı karşılaştırır (X > Y). Örnek: 1100#1011 kabul."
+# Basamaklar sağdan sola, ikişer ikişer karşılaştırılır. En son görülen fark en yüksek
+# basamaktaki farktır, bu yüzden sonucu o belirler. Biten sayının eksik basamağı 0 sayılır;
+# böylece uzunlukları farklı sayılar da doğru karşılaştırılır.
+# Durum adları hafıza görevi görür: q_sep_<sol basamak>_<sonuç> (gt: büyük, no: büyük değil)
+states: [q_start, q_left_no, q_sep_0_no, q_end_0_no, q_right_0_no, q_sep_1_no, q_end_1_no, q_right_1_no, q_sep_none_no, q_end_none_no, q_right_none_no, q_back_no, q_left_gt, q_sep_0_gt, q_end_0_gt, q_right_0_gt, q_sep_1_gt, q_end_1_gt, q_right_1_gt, q_sep_none_gt, q_end_none_gt, q_right_none_gt, q_back_gt, q_accept, q_reject]
+input_alphabet: ["0", "1", "#"]
+tape_alphabet: ["0", "1", "#", "X", "Y", "B"]
+blank: "B"
+start_state: q_start
+accept_states: [q_accept]
+reject_states: [q_reject]
+transitions:
+  # Ayracı bul; başlangıçta sonuç "büyük değil" (no)
+  - {state: q_start, read: "0", next: q_start, write: "0", move: R}
+  - {state: q_start, read: "1", next: q_start, write: "1", move: R}
+  - {state: q_start, read: "#", next: q_left_no, write: "#", move: L}
+  # Sol sayının işlenmemiş son basamağını al (şu ana kadarki sonuç: no)
+  - {state: q_left_no, read: "X", next: q_left_no, write: "X", move: L}
+  - {state: q_left_no, read: "0", next: q_sep_0_no, write: "X", move: R}
+  - {state: q_left_no, read: "1", next: q_sep_1_no, write: "X", move: R}
+  - {state: q_left_no, read: "B", next: q_sep_none_no, write: "B", move: R}
+  # Sol basamak 0: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_0_no, read: "X", next: q_sep_0_no, write: "X", move: R}
+  - {state: q_sep_0_no, read: "#", next: q_end_0_no, write: "#", move: R}
+  - {state: q_end_0_no, read: "0", next: q_end_0_no, write: "0", move: R}
+  - {state: q_end_0_no, read: "1", next: q_end_0_no, write: "1", move: R}
+  - {state: q_end_0_no, read: "Y", next: q_right_0_no, write: "Y", move: L}
+  - {state: q_end_0_no, read: "B", next: q_right_0_no, write: "B", move: L}
+  - {state: q_right_0_no, read: "0", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_0_no, read: "1", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_0_no, read: "#", next: q_left_no, write: "#", move: L}
+  # Sol basamak 1: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_1_no, read: "X", next: q_sep_1_no, write: "X", move: R}
+  - {state: q_sep_1_no, read: "#", next: q_end_1_no, write: "#", move: R}
+  - {state: q_end_1_no, read: "0", next: q_end_1_no, write: "0", move: R}
+  - {state: q_end_1_no, read: "1", next: q_end_1_no, write: "1", move: R}
+  - {state: q_end_1_no, read: "Y", next: q_right_1_no, write: "Y", move: L}
+  - {state: q_end_1_no, read: "B", next: q_right_1_no, write: "B", move: L}
+  - {state: q_right_1_no, read: "0", next: q_back_gt, write: "Y", move: L}
+  - {state: q_right_1_no, read: "1", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_1_no, read: "#", next: q_left_gt, write: "#", move: L}
+  # Sol basamak none: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_none_no, read: "X", next: q_sep_none_no, write: "X", move: R}
+  - {state: q_sep_none_no, read: "#", next: q_end_none_no, write: "#", move: R}
+  - {state: q_end_none_no, read: "0", next: q_end_none_no, write: "0", move: R}
+  - {state: q_end_none_no, read: "1", next: q_end_none_no, write: "1", move: R}
+  - {state: q_end_none_no, read: "Y", next: q_right_none_no, write: "Y", move: L}
+  - {state: q_end_none_no, read: "B", next: q_right_none_no, write: "B", move: L}
+  - {state: q_right_none_no, read: "0", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_none_no, read: "1", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_none_no, read: "#", next: q_reject, write: "#", move: R}
+  - {state: q_back_no, read: "0", next: q_back_no, write: "0", move: L}
+  - {state: q_back_no, read: "1", next: q_back_no, write: "1", move: L}
+  - {state: q_back_no, read: "#", next: q_left_no, write: "#", move: L}
+  # Sol sayının işlenmemiş son basamağını al (şu ana kadarki sonuç: gt)
+  - {state: q_left_gt, read: "X", next: q_left_gt, write: "X", move: L}
+  - {state: q_left_gt, read: "0", next: q_sep_0_gt, write: "X", move: R}
+  - {state: q_left_gt, read: "1", next: q_sep_1_gt, write: "X", move: R}
+  - {state: q_left_gt, read: "B", next: q_sep_none_gt, write: "B", move: R}
+  # Sol basamak 0: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_0_gt, read: "X", next: q_sep_0_gt, write: "X", move: R}
+  - {state: q_sep_0_gt, read: "#", next: q_end_0_gt, write: "#", move: R}
+  - {state: q_end_0_gt, read: "0", next: q_end_0_gt, write: "0", move: R}
+  - {state: q_end_0_gt, read: "1", next: q_end_0_gt, write: "1", move: R}
+  - {state: q_end_0_gt, read: "Y", next: q_right_0_gt, write: "Y", move: L}
+  - {state: q_end_0_gt, read: "B", next: q_right_0_gt, write: "B", move: L}
+  - {state: q_right_0_gt, read: "0", next: q_back_gt, write: "Y", move: L}
+  - {state: q_right_0_gt, read: "1", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_0_gt, read: "#", next: q_left_gt, write: "#", move: L}
+  # Sol basamak 1: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_1_gt, read: "X", next: q_sep_1_gt, write: "X", move: R}
+  - {state: q_sep_1_gt, read: "#", next: q_end_1_gt, write: "#", move: R}
+  - {state: q_end_1_gt, read: "0", next: q_end_1_gt, write: "0", move: R}
+  - {state: q_end_1_gt, read: "1", next: q_end_1_gt, write: "1", move: R}
+  - {state: q_end_1_gt, read: "Y", next: q_right_1_gt, write: "Y", move: L}
+  - {state: q_end_1_gt, read: "B", next: q_right_1_gt, write: "B", move: L}
+  - {state: q_right_1_gt, read: "0", next: q_back_gt, write: "Y", move: L}
+  - {state: q_right_1_gt, read: "1", next: q_back_gt, write: "Y", move: L}
+  - {state: q_right_1_gt, read: "#", next: q_left_gt, write: "#", move: L}
+  # Sol basamak none: sağ sayının son basamağına git ve karşılaştır
+  - {state: q_sep_none_gt, read: "X", next: q_sep_none_gt, write: "X", move: R}
+  - {state: q_sep_none_gt, read: "#", next: q_end_none_gt, write: "#", move: R}
+  - {state: q_end_none_gt, read: "0", next: q_end_none_gt, write: "0", move: R}
+  - {state: q_end_none_gt, read: "1", next: q_end_none_gt, write: "1", move: R}
+  - {state: q_end_none_gt, read: "Y", next: q_right_none_gt, write: "Y", move: L}
+  - {state: q_end_none_gt, read: "B", next: q_right_none_gt, write: "B", move: L}
+  - {state: q_right_none_gt, read: "0", next: q_back_gt, write: "Y", move: L}
+  - {state: q_right_none_gt, read: "1", next: q_back_no, write: "Y", move: L}
+  - {state: q_right_none_gt, read: "#", next: q_accept, write: "#", move: R}
+  - {state: q_back_gt, read: "0", next: q_back_gt, write: "0", move: L}
+  - {state: q_back_gt, read: "1", next: q_back_gt, write: "1", move: L}
+  - {state: q_back_gt, read: "#", next: q_left_gt, write: "#", move: L}

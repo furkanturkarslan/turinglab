@@ -1,0 +1,23 @@
+name: "ntm_ends_with_01"
+description: "Girdi 01 ile bitiyor mu? Makine, son iki sembole geldiğini tahmin eder."
+start_state: q_scan
+accept_states: [q_accept]
+blank: "B"
+transitions:
+  - state: q_scan
+    read: "0"
+    choices:
+      - {next: q_scan, write: "0", move: R}   # tahmin: henüz sona gelmedik
+      - {next: q_zero, write: "0", move: R}   # tahmin: bu, sondaki 01'in 0'ı
+  - state: q_scan
+    read: "1"
+    choices:
+      - {next: q_scan, write: "1", move: R}
+  - state: q_zero
+    read: "1"
+    choices:
+      - {next: q_one, write: "1", move: R}
+  - state: q_one
+    read: "B"
+    choices:
+      - {next: q_accept, write: "B", move: "-"}

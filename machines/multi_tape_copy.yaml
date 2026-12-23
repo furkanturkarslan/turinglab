@@ -1,0 +1,23 @@
+name: "3_tape_copy"
+description: "1. şeritteki binary veriyi 2. ve 3. şeride aynı anda kopyalar."
+num_tapes: 3
+start_state: q0
+accept_states: [q_accept]
+blank: "B"
+transitions:
+  - state: q0
+    read: ["0", "B", "B"]
+    next: q0
+    write: ["0", "0", "0"]
+    move: ["R", "R", "R"]
+  - state: q0
+    read: ["1", "B", "B"]
+    next: q0
+    write: ["1", "1", "1"]
+    move: ["R", "R", "R"]
+  - state: q0
+    read: ["B", "B", "B"]
+    next: q_accept
+    write: ["B", "B", "B"]
+    # "-": kafa yerinde kalır
+    move: ["-", "-", "-"]

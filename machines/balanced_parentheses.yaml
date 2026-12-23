@@ -1,0 +1,20 @@
+name: "parentheses_checker"
+description: "Dengeli parantez kontrolü. Örnek: (()()) kabul, (() ret."
+states: [q0, q_find_close, q_back, q_accept]
+input_alphabet: ["(", ")"]
+tape_alphabet: ["(", ")", "X", "B"]
+blank: "B"
+start_state: q0
+accept_states: [q_accept]
+reject_states: []
+transitions:
+  - {state: q0, read: "X", next: q0, write: "X", move: R}
+  - {state: q0, read: "(", next: q_find_close, write: "X", move: R}
+  - {state: q0, read: "B", next: q_accept, write: "B", move: L}
+  - {state: q_find_close, read: "(", next: q_find_close, write: "(", move: R}
+  - {state: q_find_close, read: "X", next: q_find_close, write: "X", move: R}
+  - {state: q_find_close, read: ")", next: q_back, write: "X", move: L}
+  - {state: q_back, read: "(", next: q_back, write: "(", move: L}
+  - {state: q_back, read: ")", next: q_back, write: ")", move: L}
+  - {state: q_back, read: "X", next: q_back, write: "X", move: L}
+  - {state: q_back, read: "B", next: q0, write: "B", move: R}

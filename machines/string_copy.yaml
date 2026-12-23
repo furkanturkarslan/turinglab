@@ -1,0 +1,45 @@
+name: "string_copy"
+description: "Dizgi kopyalayıcı. Örnek: abba -> abba#abba"
+states: [q_init_hash, q_rewind_init, q_start, q_copy_a, q_copy_b, q_rewind, q_cleanup, q_accept]
+input_alphabet: ["a", "b"]
+tape_alphabet: ["a", "b", "B", "#", "A", "C"]
+blank: "B"
+start_state: q_init_hash
+accept_states: [q_accept]
+reject_states: []
+transitions:
+  - {state: q_init_hash, read: "a", next: q_init_hash, write: "a", move: R}
+  - {state: q_init_hash, read: "b", next: q_init_hash, write: "b", move: R}
+  - {state: q_init_hash, read: "B", next: q_rewind_init, write: "#", move: L}
+  
+  - {state: q_rewind_init, read: "a", next: q_rewind_init, write: "a", move: L}
+  - {state: q_rewind_init, read: "b", next: q_rewind_init, write: "b", move: L}
+  - {state: q_rewind_init, read: "B", next: q_start, write: "B", move: R}
+  
+  - {state: q_start, read: "a", next: q_copy_a, write: "A", move: R}
+  - {state: q_start, read: "b", next: q_copy_b, write: "C", move: R}
+  - {state: q_start, read: "#", next: q_cleanup, write: "#", move: L}
+  
+  - {state: q_copy_a, read: "a", next: q_copy_a, write: "a", move: R}
+  - {state: q_copy_a, read: "b", next: q_copy_a, write: "b", move: R}
+  - {state: q_copy_a, read: "#", next: q_copy_a, write: "#", move: R}
+  - {state: q_copy_a, read: "A", next: q_copy_a, write: "A", move: R}
+  - {state: q_copy_a, read: "C", next: q_copy_a, write: "C", move: R}
+  - {state: q_copy_a, read: "B", next: q_rewind, write: "a", move: L}
+  
+  - {state: q_copy_b, read: "a", next: q_copy_b, write: "a", move: R}
+  - {state: q_copy_b, read: "b", next: q_copy_b, write: "b", move: R}
+  - {state: q_copy_b, read: "#", next: q_copy_b, write: "#", move: R}
+  - {state: q_copy_b, read: "A", next: q_copy_b, write: "A", move: R}
+  - {state: q_copy_b, read: "C", next: q_copy_b, write: "C", move: R}
+  - {state: q_copy_b, read: "B", next: q_rewind, write: "b", move: L}
+  
+  - {state: q_rewind, read: "a", next: q_rewind, write: "a", move: L}
+  - {state: q_rewind, read: "b", next: q_rewind, write: "b", move: L}
+  - {state: q_rewind, read: "#", next: q_rewind, write: "#", move: L}
+  - {state: q_rewind, read: "A", next: q_start, write: "A", move: R}
+  - {state: q_rewind, read: "C", next: q_start, write: "C", move: R}
+  
+  - {state: q_cleanup, read: "A", next: q_cleanup, write: "a", move: L}
+  - {state: q_cleanup, read: "C", next: q_cleanup, write: "b", move: L}
+  - {state: q_cleanup, read: "B", next: q_accept, write: "B", move: R}

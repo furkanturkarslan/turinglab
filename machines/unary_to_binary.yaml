@@ -1,0 +1,30 @@
+name: "unary_to_binary"
+description: "Tekli sayıyı ikiliye çevirir. Örnek: 11111 -> 101"
+# Şeridin solunda ikili bir sayaç tutulur: [sayaç] B [XXX111]
+# Her '1' için: 1'i X yap, sola git, sayacı bir artır, geri dön.
+states: [q_next, q_to_counter, q_inc, q_return, q_cleanup, q_accept]
+input_alphabet: ["1"]
+tape_alphabet: ["1", "0", "X", "B"]
+blank: "B"
+start_state: q_next
+accept_states: [q_accept]
+reject_states: []
+transitions:
+  # İşlenmemiş ilk 1'i bul
+  - {state: q_next, read: "X", next: q_next, write: "X", move: R}
+  - {state: q_next, read: "1", next: q_to_counter, write: "X", move: L}
+  - {state: q_next, read: "B", next: q_cleanup, write: "B", move: L}
+  # Aradaki boşluğu geçip sayacın son basamağına gel
+  - {state: q_to_counter, read: "X", next: q_to_counter, write: "X", move: L}
+  - {state: q_to_counter, read: "B", next: q_inc, write: "B", move: L}
+  # Sayacı bir artır (elde varsa sola taşı)
+  - {state: q_inc, read: "1", next: q_inc, write: "0", move: L}
+  - {state: q_inc, read: "0", next: q_return, write: "1", move: R}
+  - {state: q_inc, read: "B", next: q_return, write: "1", move: R}
+  # Boşluğa kadar sağa dön
+  - {state: q_return, read: "0", next: q_return, write: "0", move: R}
+  - {state: q_return, read: "1", next: q_return, write: "1", move: R}
+  - {state: q_return, read: "B", next: q_next, write: "B", move: R}
+  # Bitti: işaretleri sil, şeritte yalnızca ikili sayı kalsın
+  - {state: q_cleanup, read: "X", next: q_cleanup, write: "B", move: L}
+  - {state: q_cleanup, read: "B", next: q_accept, write: "B", move: L}
